@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ezgi Aynal - To-Do List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.tailwind = {
+      config: {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              primary: { DEFAULT: '#10b981' }
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <script id="theme-bootstrap">
+    (function () {
+      try {
+        var ls = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if ((ls === 'dark') || (!ls && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <script id="theme-toggle-script">
+    (function() {
+      function setTheme(mode) {
+        if (mode === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+        try { localStorage.setItem('theme', mode); } catch (e) {}
+      }
+      function toggle() {
+        var isDark = document.documentElement.classList.contains('dark');
+        setTheme(isDark ? 'light' : 'dark');
+      }
+      document.addEventListener('DOMContentLoaded', function() {
+        var t1 = document.getElementById('theme-toggle');
+        var t2 = document.getElementById('theme-toggle-mobile');
+        if (t1) t1.addEventListener('click', toggle);
+        if (t2) t2.addEventListener('click', toggle);
+      });
+    })();
+  </script>
+</head>
+
+<body class="font-sans bg-emerald-50 text-gray-800 leading-relaxed dark:bg-gray-900 dark:text-gray-100" data-current="todo">
+
+  <header>
+    <h1 class="text-4xl md:text-5xl font-bold mb-4 text-center mt-8 text-gray-900 dark:text-white">To-Do List</h1>
+
+    <nav class="bg-emerald-600 dark:bg-emerald-700 text-white">
+      <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+        <a href="index.html" class="font-semibold text-lg tracking-wide">My Portfolio</a>
+
+        <div class="hidden md:flex items-center gap-6">
+          <a href="index.html#home" class="hover:text-emerald-100">Home</a>
+          <a href="skills.html" class="hover:text-emerald-100">Skills</a>
+          <a href="education.html" class="hover:text-emerald-100">Education</a>
+          <a href="projects.html" class="hover:text-emerald-100">Projects</a>
+          <a href="todo.html" class="font-semibold underline underline-offset-4 decoration-2 decoration-emerald-200 hover:text-emerald-100" aria-current="page">To-Do List</a>
+          <a href="contact.html" class="hover:text-emerald-100">Contact</a>
+          <button id="theme-toggle" class="ml-2 inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-lg transition" aria-label="Toggle dark mode">
+            <span class="inline md:hidden">Theme</span>
+            <span class="hidden md:inline">Dark Mode</span>
+          </button>
+        </div>
+
+        <details class="md:hidden relative">
+          <summary class="cursor-pointer list-none">
+            <span class="inline-block px-2 py-1 rounded hover:bg-emerald-500/40" aria-label="Open menu">☰</span>
+          </summary>
+          <div class="absolute right-0 mt-2 w-56 bg-white text-gray-800 dark:bg-gray-800 dark:text-gray-100 rounded-lg shadow-lg p-2 space-y-1 z-20">
+            <a href="index.html#home" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">Home</a>
+            <a href="skills.html" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">Skills</a>
+            <a href="education.html" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">Education</a>
+            <a href="projects.html" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">Projects</a>
+            <a href="todo.html" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700" aria-current="page">To-Do List</a>
+            <a href="contact.html" class="block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">Contact</a>
+            <button id="theme-toggle-mobile" class="w-full text-left block px-3 py-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700">Toggle Dark</button>
+          </div>
+        </details>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container mx-auto px-4 py-12">
+    <section class="scroll-mt-24 max-w-4xl mx-auto">
+      
+      <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-6 mb-6 shadow-sm">
+        <h2 class="text-2xl md:text-3xl font-semibold mb-4 text-gray-900 dark:text-white">Add New Task</h2>
+        <div class="flex gap-3">
+          <input 
+            type="text" 
+            id="taskInput" 
+            placeholder="Enter a new task..." 
+            class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100"
+          >
+          <button 
+            id="addTaskBtn" 
+            class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition duration-200 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+          >
+            Add Task
+          </button>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mb-6 flex-wrap">
+        <button 
+          id="filterAll" 
+          class="filter-btn px-4 py-2 bg-emerald-600 text-white rounded-lg font-semibold transition duration-200 dark:bg-emerald-500"
+        >
+          All Tasks
+        </button>
+        <button 
+          id="filterActive" 
+          class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition duration-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+        >
+          Active
+        </button>
+        <button 
+          id="filterCompleted" 
+          class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition duration-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+        >
+          Completed
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 text-center shadow-sm">
+          <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">Total Tasks</p>
+          <p id="totalCount" class="text-3xl font-bold text-gray-900 dark:text-white">0</p>
+        </div>
+        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 text-center shadow-sm">
+          <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">Completed</p>
+          <p id="completedCount" class="text-3xl font-bold text-emerald-600 dark:text-emerald-400">0</p>
+        </div>
+        <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 text-center shadow-sm">
+          <p class="text-gray-600 dark:text-gray-400 text-sm mb-1">Remaining</p>
+          <p id="remainingCount" class="text-3xl font-bold text-orange-600 dark:text-orange-400">0</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-6 shadow-sm">
+        <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">My Tasks</h3>
+        <div id="taskList">
+          <p id="emptyMessage" class="text-center text-gray-500 dark:text-gray-400 py-8">
+            No tasks yet. Add your first task to get started!
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-800 text-gray-300 py-8 mt-12 text-center">
+    <p>© 2025 Ezgi Aynal | Yaşar University</p>
+  </footer>
+
+  <div id="editModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 max-w-md w-full shadow-2xl">
+      <h3 class="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Edit Task</h3>
+      <input 
+        type="text" 
+        id="editInput" 
+        class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 mb-4"
+      >
+      <div class="flex gap-3 justify-end">
+        <button 
+          id="cancelEditBtn" 
+          class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-semibold transition duration-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
+        >
+          Cancel
+        </button>
+        <button 
+          id="saveEditBtn" 
+          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition duration-200 dark:bg-emerald-500 dark:hover:bg-emerald-600"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data structures for managing tasks
+    let tasks = [];
+    let taskIdCounter = 0;
+    let currentFilter = 'all';
+    let editingTaskId = null;
+
+    // DOM element references
+    const taskInput = document.getElementById('taskInput');
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const taskList = document.getElementById('taskList');
+    const totalCount = document.getElementById('totalCount');
+    const completedCount = document.getElementById('completedCount');
+    const remainingCount = document.getElementById('remainingCount');
+    const filterAll = document.getElementById('filterAll');
+    const filterActive = document.getElementById('filterActive');
+    const filterCompleted = document.getElementById('filterCompleted');
+    const editModal = document.getElementById('editModal');
+    const editInput = document.getElementById('editInput');
+    const saveEditBtn = document.getElementById('saveEditBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+    // Load tasks from localStorage on page load
+    function loadTasksFromStorage() {
+      const storedTasks = localStorage.getItem('todoTasks');
+      const storedCounter = localStorage.getItem('todoTaskIdCounter');
+      
+      if (storedTasks) {
+        tasks = JSON.parse(storedTasks);
+      }
+      
+      if (storedCounter) {
+        taskIdCounter = parseInt(storedCounter);
+      }
+      
+      renderTasks();
+    }
+
+    // Save tasks to localStorage for persistence
+    function saveTasksToStorage() {
+      localStorage.setItem('todoTasks', JSON.stringify(tasks));
+      localStorage.setItem('todoTaskIdCounter', taskIdCounter.toString());
+    }
+
+    function addTask() {
+      const taskText = taskInput.value.trim();
+      
+      // Validation: prevent empty tasks
+      if (taskText === '') {
+        alert('Please enter a task!');
+        return;
+      }
+
+      // Create task object with unique ID and timestamp
+      const task = {
+        id: taskIdCounter++,
+        title: taskText,
+        completed: false,
+        createdAt: new Date().toISOString()
+      };
+
+      tasks.push(task);
+      taskInput.value = '';
+      saveTasksToStorage();
+      renderTasks();
+    }
+
+    function toggleTaskCompletion(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      
+      if (task) {
+        task.completed = !task.completed;
+        saveTasksToStorage();
+        renderTasks();
+      }
+    }
+
+    function deleteTask(taskId) {
+      // Remove task from array using filter
+      tasks = tasks.filter(t => t.id !== taskId);
+      saveTasksToStorage();
+      renderTasks();
+    }
+
+    function openEditModal(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      
+      if (task) {
+        editingTaskId = taskId;
+        editInput.value = task.title;
+        editModal.classList.remove('hidden');
+        editInput.focus();
+      }
+    }
+
+    function closeEditModal() {
+      editModal.classList.add('hidden');
+      editingTaskId = null;
+      editInput.value = '';
+    }
+
+    function saveEditedTask() {
+      const newTitle = editInput.value.trim();
+      
+      if (newTitle === '') {
+        alert('Task title cannot be empty!');
+        return;
+      }
+      
+      const task = tasks.find(t => t.id === editingTaskId);
+      
+      if (task) {
+        task.title = newTitle;
+        saveTasksToStorage();
+        renderTasks();
+        closeEditModal();
+      }
+    }
+
+    // Update filter state and button styling
+    function setFilter(filter) {
+      currentFilter = filter;
+      
+      // Reset all filter buttons to inactive style
+      const allBtns = document.querySelectorAll('.filter-btn');
+      allBtns.forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white', 'dark:bg-emerald-500');
+        btn.classList.add('bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200');
+      });
+      
+      // Highlight active filter button
+      let activeBtn;
+      if (filter === 'all') activeBtn = filterAll;
+      else if (filter === 'active') activeBtn = filterActive;
+      else if (filter === 'completed') activeBtn = filterCompleted;
+      
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200');
+        activeBtn.classList.add('bg-emerald-600', 'text-white', 'dark:bg-emerald-500');
+      }
+      
+      renderTasks();
+    }
+
+    // Return filtered tasks based on current filter
+    function getFilteredTasks() {
+      if (currentFilter === 'active') {
+        return tasks.filter(t => !t.completed);
+      } else if (currentFilter === 'completed') {
+        return tasks.filter(t => t.completed);
+      }
+      return tasks;
+    }
+
+    // Format date to relative time (e.g., "5 min ago")
+    function formatDate(isoString) {
+      const date = new Date(isoString);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+      const diffDays = Math.floor(diffMs / 86400000);
+      
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return diffMins + ' min ago';
+      if (diffHours < 24) return diffHours + ' hour' + (diffHours > 1 ? 's' : '') + ' ago';
+      if (diffDays < 7) return diffDays + ' day' + (diffDays > 1 ? 's' : '') + ' ago';
+      
+      const options = { year: 'numeric', month: 'short', day: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    }
+
+    function updateCounters() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const remaining = total - completed;
+
+      totalCount.textContent = total;
+      completedCount.textContent = completed;
+      remainingCount.textContent = remaining;
+    }
+
+    // Main function to display tasks based on current filter
+    function renderTasks() {
+      taskList.innerHTML = '';
+
+      const filteredTasks = getFilteredTasks();
+
+      // Show appropriate empty state message
+      if (filteredTasks.length === 0) {
+        let message = 'No tasks yet. Add your first task to get started!';
+        if (currentFilter === 'active') message = 'No active tasks. Great job! 🎉';
+        if (currentFilter === 'completed') message = 'No completed tasks yet.';
+        
+        taskList.innerHTML = '<p class="text-center text-gray-500 dark:text-gray-400 py-8">' + message + '</p>';
+        updateCounters();
+        return;
+      }
+
+      // Create and append DOM elements for each task
+      filteredTasks.forEach(task => {
+        const taskElement = createTaskElement(task);
+        taskList.appendChild(taskElement);
+      });
+
+      updateCounters();
+    }
+
+    // Create DOM element for a single task
+    function createTaskElement(task) {
+      const taskDiv = document.createElement('div');
+      taskDiv.className = 'flex flex-col gap-2 p-4 border-b border-gray-200 dark:border-gray-700 last:border-b-0 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition duration-150';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'flex items-center gap-3';
+
+      // Checkbox for task completion
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = task.completed;
+      checkbox.className = 'w-5 h-5 text-emerald-600 rounded focus:ring-2 focus:ring-emerald-500 cursor-pointer flex-shrink-0';
+      checkbox.addEventListener('change', function() {
+        toggleTaskCompletion(task.id);
+      });
+
+      // Task title with conditional styling for completed tasks
+      const taskTitle = document.createElement('span');
+      taskTitle.textContent = task.title;
+      taskTitle.className = 'flex-1 text-gray-800 dark:text-gray-100' + (task.completed ? ' line-through text-gray-400 dark:text-gray-500' : '');
+
+      const buttonContainer = document.createElement('div');
+      buttonContainer.className = 'flex gap-2';
+
+      const editBtn = document.createElement('button');
+      editBtn.textContent = 'Edit';
+      editBtn.className = 'px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-semibold rounded-lg transition duration-200';
+      editBtn.addEventListener('click', function() {
+        openEditModal(task.id);
+      });
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.className = 'px-3 py-1.5 bg-red-500 hover:bg-red-600 text-white text-sm font-semibold rounded-lg transition duration-200';
+      deleteBtn.addEventListener('click', function() {
+        deleteTask(task.id);
+      });
+
+      buttonContainer.appendChild(editBtn);
+      buttonContainer.appendChild(deleteBtn);
+
+      topRow.appendChild(checkbox);
+      topRow.appendChild(taskTitle);
+      topRow.appendChild(buttonContainer);
+
+      // Display formatted creation date
+      const dateRow = document.createElement('div');
+      dateRow.className = 'text-xs text-gray-500 dark:text-gray-400 ml-8';
+      dateRow.textContent = 'Created: ' + formatDate(task.createdAt);
+
+      taskDiv.appendChild(topRow);
+      taskDiv.appendChild(dateRow);
+
+      return taskDiv;
+    }
+
+    // Event listeners for user interactions
+    addTaskBtn.addEventListener('click', addTask);
+
+    taskInput.addEventListener('keypress', function(event) {
+      if (event.key === 'Enter') {
+        addTask();
+      }
+    });
+
+    filterAll.addEventListener('click', function() {
+      setFilter('all');
+    });
+
+    filterActive.addEventListener('click', function() {
+      setFilter('active');
+    });
+
+    filterCompleted.addEventListener('click', function() {
+      setFilter('completed');
+    });
+
+    saveEditBtn.addEventListener('click', saveEditedTask);
+    cancelEditBtn.addEventListener('click', closeEditModal);
+
+    editInput.addEventListener('keypress', function(event) {
+      if (event.key === 'Enter') {
+        saveEditedTask();
+      }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape' && !editModal.classList.contains('hidden')) {
+        closeEditModal();
+      }
+    });
+
+    // Close modal when clicking outside
+    editModal.addEventListener('click', function(event) {
+      if (event.target === editModal) {
+        closeEditModal();
+      }
+    });
+
+    // Initialize application
+    loadTasksFromStorage();
+  </script>
+</body>
+</html>
